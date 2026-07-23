@@ -1,0 +1,504 @@
+<!-- ============================================================
+     lyme_mdm.html  ·  Self-contained offline HTML deck
+     Potential Disseminated Lyme in Pregnancy · William Marcus
+     10 slides · no external/CDN dependencies · works offline
+     Nav: arrows / Space / Home / End   ·   S = speaker notes   ·   Cmd/Ctrl+P = print
+     ============================================================ -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Potential Disseminated Lyme in Pregnancy · MDM Journal Club</title>
+
+<style>
+  :root{
+    --bg:#FAFAF8; --ink:#1A1A1A;
+    --purple:#4E2A84; --purple-2:#7A57AE; --purple-lite:#C2ADDF;
+    --purple-tint:#EFEAF6; --purple-tint2:#F5F1FA;
+    --muted:#6B6560; --slate:#57506A; --slate-tint:#ECEAF0;
+    --amber-bg:#FBEFD2; --amber-line:#D9A441; --amber-ink:#8A5A00;
+    --good:#2E7D53; --warn:#B7791F; --line:#E4E1DA;
+    --sw: 1200px; --sh: 675px;
+
+    --serif: ui-serif, "New York", Georgia, "Times New Roman", serif;
+    --sans:  ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --mono:  ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ height:100%; }
+  body{
+    background:var(--bg); color:var(--ink); font-family:var(--sans);
+    height:100vh; display:flex; flex-direction:column; overflow:hidden;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  }
+
+  #progress{ height:5px; width:100%; background:var(--line); flex:0 0 auto; }
+  #bar{ height:100%; width:0; background:var(--purple); transition:width .35s ease; }
+
+  #stagewrap{ flex:1 1 auto; min-height:0; display:grid; place-items:center; padding:1.2vmin; }
+  #deck{ width:var(--sw); height:var(--sh); position:relative; display:grid; }
+
+  .slide{
+    grid-area:1/1; width:var(--sw); height:var(--sh);
+    container-type:size; container-name:slide;
+    background:#fff; border:1px solid var(--line); border-radius:6px;
+    box-shadow:0 6px 26px rgba(30,20,60,.07);
+    overflow:hidden; padding:5.2cqw 5.6cqw 4.4cqw;
+    display:none; flex-direction:column;
+  }
+  .slide.active{ display:flex; }
+  @media (prefers-reduced-motion:no-preference){
+    .slide.active{ animation:in .34s ease both; }
+    @keyframes in{ from{ opacity:0; transform:translateY(.8cqw) } to{ opacity:1; transform:none } }
+  }
+
+  .head{ display:flex; align-items:baseline; justify-content:space-between; gap:3cqw;
+         border-bottom:.22cqw solid var(--purple); padding-bottom:1.7cqw; margin-bottom:2.6cqw; }
+  .rail{ display:flex; align-items:center; gap:1.05cqw; flex-wrap:nowrap; white-space:nowrap; }
+  .rail .stop{ font-size:1.12cqw; letter-spacing:.16em; text-transform:uppercase; font-weight:700; color:#BCB7B0; }
+  .rail .stop.on{ color:var(--purple); }
+  .rail .sep{ width:1.6cqw; height:.12cqw; background:#D8D4CC; }
+  .rail .sep.on{ background:var(--purple); }
+  .ktitle{ font-family:var(--serif); font-weight:640; font-size:3.5cqw; line-height:1.05; letter-spacing:-.005em; max-width:74%; }
+
+  .body{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; justify-content:center; }
+  .cols{ display:grid; grid-template-columns:1fr 1fr; gap:4.4cqw; align-items:center; }
+  .cols.a58{ grid-template-columns:1.35fr 1fr; }
+
+  ul.bul{ list-style:none; display:flex; flex-direction:column; gap:1.65cqw; }
+  ul.bul.tight{ gap:1.15cqw; }
+  ul.bul li{ position:relative; padding-left:2.7cqw; font-size:1.98cqw; line-height:1.34; }
+  ul.bul.sm li{ font-size:1.74cqw; }
+  ul.bul li::before{ content:""; position:absolute; left:0; top:.62em; width:.9cqw; height:.9cqw; background:var(--purple); border-radius:.12cqw; }
+  ul.bul li b, .body b{ font-weight:680; }
+
+  .quote{ font-family:var(--serif); font-style:italic; font-size:2.15cqw; line-height:1.32;
+          color:#2b2340; border-left:.5cqw solid var(--purple); padding:.4cqw 0 .4cqw 2.4cqw; margin-top:2.4cqw; }
+  .qtype{ font-size:1.5cqw; color:var(--muted); margin-bottom:1.4cqw; }
+  .qtype b{ color:var(--purple); }
+
+  table{ width:100%; border-collapse:collapse; }
+  .tbl th{ font-size:1.5cqw; text-transform:uppercase; letter-spacing:.09em; background:var(--purple); color:#fff; text-align:left; padding:1.25cqw 1.7cqw; font-weight:700; }
+  .tbl td{ font-size:1.86cqw; line-height:1.3; padding:1.35cqw 1.7cqw; border-bottom:1px solid var(--line); vertical-align:top; }
+  .tbl tr:last-child td{ border-bottom:none; }
+
+  .pico td:first-child{ width:5.2cqw; font-family:var(--serif); font-weight:700; font-size:2.4cqw; color:var(--purple); text-align:center; background:var(--purple-tint2); }
+  .pico td:last-child{ padding-left:2.1cqw; }
+
+  .compare{ table-layout:fixed; }
+  .compare col{ width:50%; }
+  .compare th.pos{ background:var(--purple); }
+  .compare th.neg{ background:var(--slate); }
+  .compare td{ font-size:1.78cqw; line-height:1.26; }
+  .compare td.pos{ background:var(--purple-tint2); border-right:.5cqw solid #fff; }
+  .compare td.neg{ background:var(--slate-tint); }
+  .compare td .mk{ font-weight:800; margin-right:.7cqw; }
+  .compare td.pos .mk{ color:var(--purple); }
+  .compare td.neg .mk{ color:var(--slate); }
+
+  .stat{ text-align:center; border:.22cqw solid var(--purple); border-radius:5px; background:var(--purple-tint2); padding:2.2cqw 1.8cqw; }
+  .stat .big{ font-family:var(--serif); font-weight:700; color:var(--purple); font-size:8.2cqw; line-height:.92; letter-spacing:-.01em; }
+  .stat .cap{ font-size:1.42cqw; color:var(--slate); margin-top:.7cqw; line-height:1.25; }
+
+  .chart{ width:100%; }
+  .chart svg{ width:100%; height:auto; display:block; }
+  .legend{ display:flex; gap:2.4cqw; justify-content:center; margin-top:.4cqw; }
+  .legend span{ display:inline-flex; align-items:center; gap:.7cqw; font-size:1.46cqw; color:var(--ink); }
+  .swatch{ width:1.5cqw; height:1.5cqw; border-radius:.15cqw; display:inline-block; }
+
+  code, .mono{ font-family:var(--mono); }
+  .terms{ font-family:var(--mono); font-size:1.6cqw; line-height:1.42; background:var(--purple-tint2);
+          border:1px solid var(--line); border-left:.42cqw solid var(--purple); padding:1.2cqw 1.5cqw; border-radius:4px; display:block; color:#2b2340; word-break:break-word; }
+
+  .ph{ background:var(--amber-bg); outline:1.5px dotted var(--amber-line); outline-offset:1px; color:var(--amber-ink); border-radius:3px; padding:0 .35cqw; font-weight:600; white-space:nowrap; }
+
+  /* embedded de-identified case photos */
+  .casefig{ display:flex; flex-direction:column; justify-content:center; gap:1.3cqw; height:100%; }
+  .casefig figure{ position:relative; overflow:hidden; border-radius:6px; border:1px solid var(--line); background:#efece6; }
+  .casefig .fig-rash{ aspect-ratio:19 / 10; }
+  .casefig .fig-tick{ aspect-ratio:12 / 5; }
+  .casefig img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .casefig figcaption{ position:absolute; left:0; right:0; bottom:0; font-size:1.16cqw; line-height:1.18;
+      background:linear-gradient(to top, rgba(20,14,32,.78), rgba(20,14,32,0)); color:#fff; padding:2.2cqw .9cqw .7cqw; letter-spacing:.01em; }
+  .casefig figcaption b{ font-weight:700; }
+
+  .gloss{ margin-top:2.2cqw; padding-top:1.2cqw; border-top:1px solid var(--line);
+          font-size:1.28cqw; line-height:1.4; color:var(--muted); }
+  .gloss b{ color:var(--slate); font-weight:700; }
+
+  .refs{ font-size:1.28cqw; color:var(--muted); line-height:1.4; border-top:1px solid var(--line); padding-top:1.1cqw; margin-top:1.4cqw; }
+  .refs b{ color:var(--slate); }
+  .refs ol{ padding-left:1.6cqw; }
+
+  .callbox{ border-left:.5cqw solid var(--purple); background:var(--purple-tint2); padding:1.4cqw 1.8cqw; border-radius:0 4px 4px 0; }
+  .callbox .lbl{ font-size:1.28cqw; text-transform:uppercase; letter-spacing:.16em; font-weight:700; color:var(--purple); margin-bottom:.5cqw; }
+  .callbox .txt{ font-family:var(--serif); font-style:italic; font-size:1.72cqw; line-height:1.3; }
+
+  .title-slide{ justify-content:center; align-items:flex-start; text-align:left; padding:6cqw 6.6cqw; }
+  .title-eyebrow{ font-size:1.5cqw; letter-spacing:.2em; text-transform:uppercase; font-weight:700; color:var(--purple); }
+  .title-main{ font-family:var(--serif); font-weight:680; font-size:5.6cqw; line-height:1.04; letter-spacing:-.012em; margin:2.2cqw 0 0; max-width:88%; }
+  .title-rule{ width:16cqw; height:.42cqw; background:var(--purple); margin:3cqw 0; }
+  .title-by{ font-size:2.3cqw; font-weight:650; }
+  .title-date{ font-size:1.7cqw; color:var(--muted); margin-top:.4cqw; }
+  .title-roadmap{ display:flex; align-items:center; gap:1.4cqw; margin-top:auto; padding-top:3cqw; }
+  .title-roadmap .rm{ font-size:1.35cqw; letter-spacing:.18em; text-transform:uppercase; font-weight:700; color:var(--slate); }
+  .title-roadmap .arw{ color:var(--purple-lite); font-size:1.35cqw; }
+
+  #notes{ flex:0 0 auto; height:0; overflow:hidden; background:#211737; color:#efeaf6; transition:height .22s ease; }
+  body.notes-on #notes{ height:24vh; }
+  #notes-inner{ height:100%; overflow:auto; padding:1.6vmin 3vmin; display:flex; flex-direction:column; gap:.7vmin; }
+  #notes-inner .nlabel{ font-size:1.35vmin; letter-spacing:.18em; text-transform:uppercase; font-weight:700; color:var(--purple-lite); }
+  #notes-inner .ntext{ font-size:2.15vmin; line-height:1.42; max-width:66ch; }
+  #notes-inner .nnone{ font-size:2vmin; color:#a99ec6; font-style:italic; }
+
+  #chrome{ flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; padding:.7vmin 2vmin; font-size:1.5vmin; color:var(--muted); background:var(--bg); }
+  #counter{ font-variant-numeric:tabular-nums; font-weight:700; color:var(--slate); }
+  #hint b{ color:var(--slate); }
+  #hint kbd{ font-family:var(--mono); background:#efece6; border:1px solid var(--line); border-radius:3px; padding:0 .5vmin; font-size:1.3vmin; }
+
+  :focus-visible{ outline:2.5px solid var(--purple); outline-offset:2px; }
+
+  @media print{
+    @page{ size: 11in 8.5in landscape; margin:.35in; }
+    html,body{ height:auto; overflow:visible; background:#fff; }
+    #progress,#chrome,#notes{ display:none !important; }
+    #stagewrap{ display:block; padding:0; }
+    #deck{ width:auto; height:auto; display:block; }
+    .slide{ display:flex !important; width:100% !important; height:6.9in !important; box-shadow:none; border:1px solid #ccc; border-radius:0; page-break-after:always; break-after:page; animation:none !important; }
+    .slide:last-child{ page-break-after:auto; }
+    .ph{ background:transparent !important; outline:none !important; color:inherit !important; padding:0 !important; }
+  }
+</style>
+
+
+<div id="progress"><div id="bar"></div></div>
+
+<main id="stagewrap">
+  <div id="deck">
+
+    <!-- SLIDE 1 -->
+    <section class="slide title-slide">
+      <div class="title-eyebrow">MDM Phase 2</div>
+      <h1 class="title-main">Potential Disseminated Lyme in Pregnancy</h1>
+      <div class="title-rule"></div>
+      <div class="title-by">William Marcus</div>
+      <div class="title-date">Thursday, July 23</div>
+      <div class="title-roadmap">
+        <span class="rm">Ask</span><span class="arw">&#8594;</span>
+        <span class="rm">Acquire</span><span class="arw">&#8594;</span>
+        <span class="rm">Appraise</span><span class="arw">&#8594;</span>
+        <span class="rm">Advise</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide" data-domain="ASK">
+      <div class="head"><h2 class="ktitle">The Case</h2><div class="rail" data-rail></div></div>
+      <div class="body">
+        <div class="cols a58">
+          <ul class="bul sm">
+            <li>Young adult woman, <b>newly positive pregnancy test</b></li>
+            <li><b>Four circular lesions:</b> &gt;5&nbsp;cm at elbow, smaller on lower leg, one on the palmar hand, and a second on the leg</li>
+            <li><b>Non-pruritic, non-tender.</b> Possible central clearing. Expansion not observed.</li>
+            <li><b>No systemic symptoms.</b> No tick ever found on her; an engorged tick was found in her apartment. Partner hikes.</li>
+            <li><b>Decision observed:</b> treated empirically. No serology sent.</li>
+          </ul>
+          <div class="casefig">
+            <figure class="fig-rash">
+              <img src="data:image/jpeg;base64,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" alt="Erythema migrans lesion on the arm, de-identified">
+              <figcaption><b>Erythema migrans</b> on arm (de-identified)</figcaption>
+            </figure>
+            <figure class="fig-tick">
+              <img src="data:image/jpeg;base64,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" alt="Engorged tick found in the patient's apartment">
+              <figcaption><b>Engorged tick</b> found in her apartment</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide" data-domain="ASK">
+      <div class="head"><h2 class="ktitle">Does This Fit Early Disseminated Lyme?</h2><div class="rail" data-rail></div></div>
+      <div class="body">
+        <table class="tbl compare">
+          <colgroup><col><col></colgroup>
+          <thead><tr><th class="pos">Supports EM</th><th class="neg">Atypical for EM</th></tr></thead>
+          <tbody>
+            <tr><td class="pos"><span class="mk">&#9679;</span>Non-pruritic, non-tender</td><td class="neg"><span class="mk">&#9650;</span>Palmar lesion (EM usually spares palms)</td></tr>
+            <tr><td class="pos"><span class="mk">&#9679;</span>&gt;5&nbsp;cm, possible central clearing</td><td class="neg"><span class="mk">&#9650;</span>Expansion never documented</td></tr>
+            <tr><td class="pos"><span class="mk">&#9679;</span>Four lesions = disseminated pattern</td><td class="neg"><span class="mk">&#9650;</span>Resolved with topical steroid</td></tr>
+            <tr><td class="pos"><span class="mk">&#9679;</span>Endemic county, household exposure</td><td class="neg"><span class="mk">&#9650;</span>No tick attachment recalled</td></tr>
+          </tbody>
+        </table>
+        <ul class="bul tight sm" style="margin-top:2.4cqw">
+          <li><b>Multiple EM lesions define early disseminated Lyme</b>, staged by the lesions, not by symptoms.</li>
+          <li><b>EM is a clinical diagnosis.</b> Early serology is insensitive, so testing at presentation would not have changed management.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SLIDE 4 -->
+    <section class="slide" data-domain="ASK">
+      <div class="head"><h2 class="ktitle">Clinical Question (PICO)</h2><div class="rail" data-rail></div></div>
+      <div class="body">
+        <div class="qtype">Question type: <b>Treatment</b></div>
+        <table class="tbl pico">
+          <tbody>
+            <tr><td>P</td><td>Pregnant adult with erythema migrans, multiple lesions</td></tr>
+            <tr><td>I</td><td>Oral <b>amoxicillin</b></td></tr>
+            <tr><td>C</td><td>Oral <b>azithromycin</b></td></tr>
+            <tr><td>O</td><td>Complete resolution; prevention of relapse</td></tr>
+          </tbody>
+        </table>
+        <div class="quote">In a <b>pregnant</b> adult with erythema migrans, does amoxicillin compared with azithromycin achieve higher resolution and lower relapse?</div>
+        <ul class="bul sm tight" style="margin-top:2cqw">
+          <li><b>Why not doxycycline?</b> It's the usual first-line for EM (and would also cover anaplasmosis), but tetracyclines are avoided in pregnancy: fetal tooth staining and impaired bone growth. That removes doxycycline and narrows the live choice to <b>amoxicillin vs azithromycin</b>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SLIDE 5 -->
+    <section class="slide" data-domain="ACQUIRE">
+      <div class="head"><h2 class="ktitle">Search Strategy</h2><div class="rail" data-rail></div></div>
+      <div class="body">
+        <ul class="bul">
+          <li><b>Database:</b> PubMed / Ovid MEDLINE</li>
+          <li><b>Terms:</b>
+            <code class="terms">("Lyme disease" OR "erythema migrans") AND (amoxicillin AND azithromycin) AND randomized</code>
+            &#8594; <b>253 results</b>
+          </li>
+          <li><b>Selected:</b> the <b>2021 network meta-analysis</b> of this RCT literature (<b>31 RCTs, 2,748 patients</b>). It sits at the top of the evidence pyramid, compares amoxicillin with azithromycin for EM head to head, and adds every indirect comparison the network supports.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SLIDE 6 -->
+    <section class="slide" data-domain="APPRAISE">
+      <div class="head"><h2 class="ktitle">The Study</h2><div class="rail" data-rail></div></div>
+      <div class="body">
+        <ul class="bul">
+          <li><b>Yang J, et al.</b> <i>Forty years of evidence on the efficacy and safety of antibiotics for treating Lyme disease: a network meta-analysis.</i> <b>Microbiol Spectr. 2021;9(3):e00761-21.</b></li>
+          <li><b>Design:</b> a <b>network meta-analysis</b> of RCTs, pooling every direct and indirect drug comparison across the trials</li>
+          <li><b>Scope:</b> <b>31 RCTs · 2,748 patients · 11 antibiotics</b>; PubMed and Embase through Apr 2021 (trials 1983&#8211;2018)</li>
+          <li><b>Our node:</b> oral <b>amoxicillin 1.5 g/day</b> vs <b>azithromycin 0.5 g/day</b> for EM; outcome: complete recovery without recurrence</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SLIDE 7 -->
+    <section class="slide" data-domain="APPRAISE">
+      <div class="head"><h2 class="ktitle">Appraising the Meta-Analysis</h2><div class="rail" data-rail></div></div>
+      <div class="body">
+        <ul class="bul rob sm" style="list-style:none">
+          <li style="padding-left:3.4cqw"><span style="position:absolute;left:0;color:var(--good);font-weight:800">&#10003;</span><b>Pre-registered and PRISMA-reported:</b> the protocol was filed before analysis, so the methods weren't tuned to the results</li>
+          <li style="padding-left:3.4cqw"><span style="position:absolute;left:0;color:var(--good);font-weight:800">&#10003;</span><b>Comprehensive network:</b> 31 RCTs, 2 independent reviewers, <b>inconsistency tested</b> (no direct-vs-indirect conflict)</li>
+          <li style="padding-left:3.4cqw"><span style="position:absolute;left:0;color:var(--good);font-weight:800">&#10003;</span><b>GRADE certainty rated moderate</b> for amoxicillin over azithromycin in EM</li>
+          <li style="padding-left:3.4cqw"><span style="position:absolute;left:0;color:var(--warn);font-weight:800">&#9888;</span><b>Heterogeneous, older trials</b> (back to 1983), some <b>open-label</b>; wide 95% CIs from small per-drug samples</li>
+          <li style="padding-left:3.4cqw"><span style="position:absolute;left:0;color:var(--warn);font-weight:800">&#9888;</span><b>Pools adults and children, not pregnancy-specific</b>; the head-to-head signal rests on limited direct evidence</li>
+        </ul>
+        <div class="gloss"><b>PRISMA</b> = standard checklist for reporting reviews · <b>PROSPERO</b> = public registry where the protocol is filed before the analysis · <b>GRADE</b> = formal rating of confidence in each estimate (high / moderate / low)</div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8 -->
+    <section class="slide" data-domain="APPRAISE">
+      <div class="head"><h2 class="ktitle">Results</h2><div class="rail" data-rail></div></div>
+      <div class="body">
+        <div class="cols a58">
+          <div class="chart">
+            <svg viewBox="0 0 640 300" role="img" aria-label="Forest plot of amoxicillin versus comparators for erythema migrans, odds ratios with 95 percent confidence intervals, all favoring amoxicillin">
+              <text x="322" y="22" font-family="var(--sans)" font-size="14" font-weight="700" fill="#1A1A1A" text-anchor="middle">Amoxicillin vs. comparator for EM (OR, 95% CI)</text>
+              <line x1="207.7" y1="54" x2="207.7" y2="236" stroke="#B9B3AB" stroke-width="1.4" stroke-dasharray="4 4"/>
+              <line x1="175" y1="236" x2="470" y2="236" stroke="#CFC9BF" stroke-width="1.2"/>
+              <g stroke="#CFC9BF" stroke-width="1.2">
+                <line x1="207.7" y1="236" x2="207.7" y2="241"/>
+                <line x1="252.1" y1="236" x2="252.1" y2="241"/>
+                <line x1="310.8" y1="236" x2="310.8" y2="241"/>
+                <line x1="355.2" y1="236" x2="355.2" y2="241"/>
+                <line x1="399.6" y1="236" x2="399.6" y2="241"/>
+                <line x1="458.3" y1="236" x2="458.3" y2="241"/>
+              </g>
+              <g font-family="var(--sans)" font-size="13" fill="#8b867e" text-anchor="middle">
+                <text x="207.7" y="254">1</text><text x="252.1" y="254">2</text><text x="310.8" y="254">5</text>
+                <text x="355.2" y="254">10</text><text x="399.6" y="254">20</text><text x="458.3" y="254">50</text>
+              </g>
+              <g font-family="var(--sans)" font-size="12.5" fill="#8b867e" font-style="italic">
+                <text x="201" y="282" text-anchor="end">&#8592; favors comparator</text>
+                <text x="215" y="282" text-anchor="start">favors amoxicillin &#8594;</text>
+              </g>
+              <text x="166" y="85" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="#4E2A84" text-anchor="end">vs Azithromycin</text>
+              <line x1="214.4" y1="80" x2="307.5" y2="80" stroke="#4E2A84" stroke-width="2.4"/>
+              <line x1="214.4" y1="75.5" x2="214.4" y2="84.5" stroke="#4E2A84" stroke-width="2.4"/>
+              <line x1="307.5" y1="75.5" x2="307.5" y2="84.5" stroke="#4E2A84" stroke-width="2.4"/>
+              <rect x="255.6" y="74.5" width="11" height="11" fill="#4E2A84"/>
+              <text x="482" y="85" font-family="var(--sans)" font-size="15" font-weight="700" fill="#4E2A84" text-anchor="start">2.30 (1.11&#8211;4.75)</text>
+              <text x="166" y="125" font-family="var(--sans)" font-size="15.5" fill="#57506A" text-anchor="end">vs Doxycycline</text>
+              <line x1="230.2" y1="120" x2="383.7" y2="120" stroke="#8A6FB8" stroke-width="2"/>
+              <line x1="230.2" y1="116" x2="230.2" y2="124" stroke="#8A6FB8" stroke-width="2"/>
+              <line x1="383.7" y1="116" x2="383.7" y2="124" stroke="#8A6FB8" stroke-width="2"/>
+              <rect x="302.4" y="115.5" width="9" height="9" fill="#7A57AE"/>
+              <text x="482" y="125" font-family="var(--sans)" font-size="15" font-weight="600" fill="#1A1A1A" text-anchor="start">4.70 (1.42&#8211;15.60)</text>
+              <text x="166" y="165" font-family="var(--sans)" font-size="15.5" fill="#57506A" text-anchor="end">vs Cefuroxime</text>
+              <line x1="218.3" y1="160" x2="415.6" y2="160" stroke="#8A6FB8" stroke-width="2"/>
+              <line x1="218.3" y1="156" x2="218.3" y2="164" stroke="#8A6FB8" stroke-width="2"/>
+              <line x1="415.6" y1="156" x2="415.6" y2="164" stroke="#8A6FB8" stroke-width="2"/>
+              <rect x="312.5" y="155.5" width="9" height="9" fill="#7A57AE"/>
+              <text x="482" y="165" font-family="var(--sans)" font-size="15" font-weight="600" fill="#1A1A1A" text-anchor="start">5.51 (1.18&#8211;25.66)</text>
+              <text x="166" y="205" font-family="var(--sans)" font-size="15.5" fill="#57506A" text-anchor="end">vs Penicillin</text>
+              <line x1="216.1" y1="200" x2="374.3" y2="200" stroke="#8A6FB8" stroke-width="2"/>
+              <line x1="216.1" y1="196" x2="216.1" y2="204" stroke="#8A6FB8" stroke-width="2"/>
+              <line x1="374.3" y1="196" x2="374.3" y2="204" stroke="#8A6FB8" stroke-width="2"/>
+              <rect x="290.6" y="195.5" width="9" height="9" fill="#7A57AE"/>
+              <text x="482" y="205" font-family="var(--sans)" font-size="15" font-weight="600" fill="#1A1A1A" text-anchor="start">3.91 (1.14&#8211;13.46)</text>
+            </svg>
+            <div class="legend">
+              <span><i class="swatch" style="background:#4E2A84"></i>PICO comparator (azithromycin)</span>
+              <span><i class="swatch" style="background:#7A57AE"></i>other EM agents</span>
+            </div>
+          </div>
+          <div>
+            <ul class="bul sm tight">
+              <li><b>Amoxicillin &gt; azithromycin for EM:</b> OR <b>2.30</b> (95% CI <b>1.11&#8211;4.75</b>), moderate certainty</li>
+              <li><b>Top-ranked drug for EM</b> in the network; it also beat doxycycline (OR 4.70), cefuroxime, and penicillin</li>
+              <li><b>Every comparison favors amoxicillin</b>: all four confidence intervals sit above 1</li>
+            </ul>
+            <div class="callbox" style="margin-top:2cqw">
+              <div class="lbl">Then why is doxycycline first-line?</div>
+              <div class="txt">Not efficacy. Guidelines treat doxycycline, amoxicillin, and cefuroxime as equivalent for EM. Doxycycline adds coverage for <b>Anaplasma</b>, carried by the same tick, and finishes in 10 days instead of 14. The authors also concede doxycycline's showing here is probably underestimated by the older trials in the network.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9 -->
+    <section class="slide" data-domain="APPRAISE,ADVISE">
+      <div class="head"><h2 class="ktitle">Applying to My Patient</h2><div class="rail" data-rail></div></div>
+      <div class="body">
+        <ul class="bul">
+          <li><b>Strength:</b> the synthesis pools <b>31 RCTs</b> across the whole EM literature; broad, current evidence, not a single trial</li>
+          <li><b>Gap:</b> still <b>no pregnancy data</b>; the network pools adults and children, and pregnancy evidence stays observational (Maraspin 1996)</li>
+          <li><b>Convenient alignment:</b> amoxicillin is both the <b>top-ranked agent</b> and the <b>pregnancy-preferred agent</b></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SLIDE 10 -->
+    <section class="slide" data-domain="ADVISE">
+      <div class="head"><h2 class="ktitle">Bottom Line</h2><div class="rail" data-rail></div></div>
+      <div class="body">
+        <div class="cols" style="align-items:start; gap:4cqw">
+          <div>
+            <ul class="bul sm tight">
+              <li><b>For confirmed early Lyme in pregnancy: amoxicillin 500&nbsp;mg TID &#215; 14&#8211;21 days.</b> Azithromycin only if penicillin-allergic (higher relapse).</li>
+              <li><b>Limitations:</b> pregnancy not represented in the trials; pooled evidence spans older and open-label studies; moderate GRADE certainty.</li>
+            </ul>
+          </div>
+          <div>
+            <div class="callbox">
+              <div class="lbl">Bottom line</div>
+              <div class="txt">Empiric treatment was reasonable: EM is a clinical diagnosis, and early serology would likely have been negative. Amoxicillin is both the pregnancy-safe choice and, in the most recent network meta-analysis of 31 RCTs, the top-ranked oral agent for EM, favored over azithromycin (OR 2.30; 95% CI 1.11&#8211;4.75).</div>
+            </div>
+            <div class="refs">
+              <b>References</b>
+              <ol>
+                <li>Yang J, et al. Microbiol Spectr. 2021;9(3):e00761-21. (network meta-analysis, 31 RCTs)</li>
+                <li>Lantos PM, et al. 2020 IDSA/AAN/ACR Lyme disease guidelines.</li>
+                <li>Maraspin V, et al. Treatment of erythema migrans in pregnancy. Clin Infect Dis. 1996;22(5):788&#8211;793.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<aside id="notes"><div id="notes-inner"></div></aside>
+
+<footer id="chrome">
+  <span id="counter">1 / 10</span>
+  <span id="hint"><kbd>&#8592;</kbd><kbd>&#8594;</kbd> navigate · <kbd>S</kbd> speaker notes · <kbd>Home</kbd>/<kbd>End</kbd> jump · <kbd>&#8984;P</kbd> print</span>
+</footer>
+
+<style>.rob li::before{ display:none !important; }</style>
+
+<script>
+(function(){
+  "use strict";
+  var root   = document.documentElement;
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total  = slides.length;
+  var cur    = 0;
+  var DOMAINS = ['ASK','ACQUIRE','APPRAISE','ADVISE'];
+
+  slides.forEach(function(sl){
+    var host = sl.querySelector('[data-rail]');
+    if(!host) return;
+    var raw = sl.getAttribute('data-domain') || '';
+    var active = raw.split(/,/).map(function(s){return s.trim().toUpperCase();});
+    DOMAINS.forEach(function(d,i){
+      if(i){ var sep=document.createElement('span'); sep.className='sep'+(active.indexOf(d)>-1&&active.indexOf(DOMAINS[i-1])>-1?' on':''); host.appendChild(sep); }
+      var st=document.createElement('span'); st.className='stop'+(active.indexOf(d)>-1?' on':''); st.textContent=d; host.appendChild(st);
+    });
+  });
+
+  function fit(){
+    var wrap = document.getElementById('stagewrap');
+    var aw = wrap.clientWidth, ah = wrap.clientHeight;
+    var sw = Math.min(aw, ah*16/9);
+    var sh = sw*9/16;
+    if(sh > ah){ sh = ah; sw = sh*16/9; }
+    sw = Math.floor(sw); sh = Math.floor(sh);
+    root.style.setProperty('--sw', sw+'px');
+    root.style.setProperty('--sh', sh+'px');
+  }
+
+  function renderNotes(){
+    var box = document.getElementById('notes-inner');
+    var n = slides[cur].getAttribute('data-note') || '';
+    if(n){
+      box.innerHTML = '<div class="nlabel">Speaker notes · slide '+(cur+1)+'</div><div class="ntext"></div>';
+      box.querySelector('.ntext').textContent = n;
+    }else{
+      box.innerHTML = '<div class="nlabel">Speaker notes · slide '+(cur+1)+'</div><div class="nnone">no notes for this slide</div>';
+    }
+  }
+
+  function show(i){
+    cur = Math.max(0, Math.min(total-1, i));
+    slides.forEach(function(s,idx){ s.classList.toggle('active', idx===cur); });
+    document.getElementById('counter').textContent = (cur+1)+' / '+total;
+    document.getElementById('bar').style.width = ((cur)/(total-1)*100)+'%';
+    if(document.body.classList.contains('notes-on')) renderNotes();
+  }
+
+  function toggleNotes(){
+    document.body.classList.toggle('notes-on');
+    renderNotes();
+    requestAnimationFrame(function(){ requestAnimationFrame(fit); });
+    setTimeout(fit, 240);
+  }
+
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if(k==='ArrowRight' || k==='PageDown' || k===' ' || k==='Spacebar'){ e.preventDefault(); show(cur+1); }
+    else if(k==='ArrowLeft' || k==='PageUp'){ e.preventDefault(); show(cur-1); }
+    else if(k==='Home'){ e.preventDefault(); show(0); }
+    else if(k==='End'){ e.preventDefault(); show(total-1); }
+    else if(k==='s' || k==='S'){ e.preventDefault(); toggleNotes(); }
+  });
+
+  document.getElementById('deck').addEventListener('click', function(e){
+    var r = this.getBoundingClientRect();
+    show(cur + ((e.clientX - r.left) < r.width*0.32 ? -1 : 1));
+  });
+
+  window.addEventListener('resize', fit);
+  window.addEventListener('beforeprint', function(){ root.style.removeProperty('--sw'); root.style.removeProperty('--sh'); });
+  window.addEventListener('afterprint', fit);
+
+  fit(); show(0);
+})();
+</script>
